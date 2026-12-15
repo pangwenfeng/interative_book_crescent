@@ -1,0 +1,14 @@
+# User-provided source documents are local test inputs, not project fixtures.
+/books/
+
+# Node.js and Next.js build output.
+**/node_modules/
+**/.next/
+**/out/
+**/build/
+**/coverage/
+**/*.tsbuildinfo
+
+# Local environment and secrets.
+**/.env*
+!**/.env.example
