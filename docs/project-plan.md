@@ -4,10 +4,13 @@
 
 ## 实施状态快照（2026-12-16）
 
-- `apps/web/` 已有本地可运行原型：粘贴文本/PDF、短体验范围确认、同步规则式来源摘录、固定卡片/步骤/选择题阅读器和进程内临时分享。
-- 当前原型无真实模型、异步任务、数据库、创建者能力令牌、撤销/删除接口；不满足完整 P1 验收，也不得公开部署。
+- `apps/web/` 原型支持粘贴文本/PDF、单章短体验、百炼文本及插图接口、固定卡片/步骤/选择题/配对阅读器、章节问答和进程内临时分享。真实百炼联调仍待配置密钥与授权样本验证。
+- 2026-12-19 像素冒险：首页与阅读器采用深色 2D 像素风，阅读器新增可移动角色、固定地图、关卡导航、键盘/触屏入口和本地探索进度；沿用现有 Book 和 API，不含战斗、装备、背包、金币或 3D 场景。
+- 2026-12-19 内容关联玩法：知识卡成为来源线索，分步成为打乱后需按本章因果/时间重组的机关，选择题为依赖线索和机关的终点；配对为可选支线。生成器可提供可选的章节任务文案，旧书保持可读。
+- 2026-12-19 Godot 地图：将阅读器固定 SVG 地图升级为 Godot 4.8 Web 地图，保留同源桥接、React 阅读/进度；引擎启动失败或超时直接报错并可重试，不切换备用地图。独立关卡导航仍可阅读，不改变现有 Book、API 或服务端数据。
+- 当前原型无异步任务、数据库、创建者能力令牌、撤销/删除接口；不满足完整 P1 验收，也不得公开部署。
 - PDF 输入作为用户指定的首轮样例验证提前加入原型；DOCX、EPUB 和整本书仍未实现。原书正文未复制到代码或测试。
-- 已创建 `project-bootstrap`、`testing-and-quality`、`contracts-and-api`、`security-and-privacy` 通用 Skills；`async-job-lifecycle`、`model-provider-integration`、`deployment-and-operations` 保持后续待建，因为相应能力尚未进入原型实现。
+- 已创建 `project-bootstrap`、`testing-and-quality`、`contracts-and-api`、`security-and-privacy`、`model-provider-integration` 通用 Skills；`async-job-lifecycle`、`deployment-and-operations` 保持后续待建。
 
 ## 1. 产品范围
 
@@ -34,7 +37,7 @@ P1 先实现 `knowledge_card`、`step_animation`、`quiz`（含判断题）。`s
 | `project-bootstrap`（已创建） | 新应用/工具链初始化 | P0 | 选择并初始化 Node、Next.js 与 workspace 工具；确认命令真实可运行；建立环境变量样例、迁移和 CI；同步 README |
 | `contracts-and-api`（已创建） | 内容 schema、HTTP API、数据库变更 | P1 起 | 从协议出发更新类型/schema、端点、迁移、调用方和兼容测试；校验错误与版本处理 |
 | `async-job-lifecycle` | 提取和生成等后台任务 | P1 起 | 队列领取、租约、幂等、重试、超时、恢复、原子保存及故障注入测试 |
-| `model-provider-integration` | 模型接入与替换 | P1 起 | Provider 接口、测试 fake、结构化响应、超时/限流分类、隐私和用量记录 |
+| `model-provider-integration`（已创建） | 模型接入与替换 | P1 起 | Provider 接口、测试 fake、结构化响应、超时/限流分类、隐私和用量记录 |
 | `security-and-privacy`（已创建） | 文件、模型输入、令牌、公开链接与数据保留 | P1 起 | 威胁边界、服务端验证、最小权限、隐私日志、滥用限制和安全测试；不替代专项安全审查 |
 | `testing-and-quality`（已创建） | 各阶段的单元、集成、端到端和人工评估 | P0/P1 | 按风险选测试层次，覆盖失败/边界/恢复；只记录真实可运行命令和可复核结果 |
 | `deployment-and-operations` | 部署、环境配置、运行监控与故障处置 | P1 闭环前 | 密钥注入、迁移与回滚、健康检查、无敏感数据的观测、保留/删除及上线检查 |
@@ -47,7 +50,7 @@ P1 先实现 `knowledge_card`、`step_animation`、`quiz`（含判断题）。`s
 ### 2.2 创建顺序与验收
 
 1. **P0 建立标准**：复核现有 Skills；统一使用有效 frontmatter、与目录一致的 `name`、清晰触发条件、按步骤组织的流程和真实相对链接。`project-bootstrap` 与 `testing-and-quality` 初版已创建。
-2. **P1 开发前补齐**：`contracts-and-api` 与 `security-and-privacy` 初版已创建；实现异步任务和模型 Provider 前，再创建 `async-job-lifecycle`、`model-provider-integration`；在短体验相关工作包开工前复核并更新现有生成、阅读器 Skills。
+2. **P1 开发前补齐**：`contracts-and-api`、`security-and-privacy`、`model-provider-integration` 初版已创建；实现异步任务前创建 `async-job-lifecycle`；在短体验相关工作包开工前复核并更新现有生成、阅读器 Skills。
 3. **闭环前准备上线流程**：创建 `deployment-and-operations`，记录选定平台的实际配置、迁移、健康检查和操作手册；未经验证的部署命令不得写入。
 4. **后续阶段更新**：P2 用真实采用的解析器扩充 `document-ingestion`；P3 更新生成任务分块、单章恢复流程；P4 更新阅读器 Skill 的滑块验证和无障碍要求。
 5. **每个 Skills 的验收**：任务触发时能够依据 description 找到；流程含必要前置文档、实现步骤、边界/错误路径和对应验证；引用均存在；不复制大段架构文档，不把未实现行为、命令或验证结果写成事实。
@@ -56,7 +59,7 @@ P1 先实现 `knowledge_card`、`step_animation`、`quiz`（含判断题）。`s
 ### 2.3 Skills 工作包与依赖
 
 - **S0（P0）**：整理现有三个领域 Skills、建立编写规范，并创建 `project-bootstrap` 和 `testing-and-quality`。当前已完成初版，后续随工具链变更维护。
-- **S1（P1）**：创建四个核心通用 Skills（协议/API、异步任务、模型接入、安全隐私），并按本阶段实现复核生成与阅读器 Skills。当前已创建协议/API与安全隐私 Skills；异步任务和模型接入待实现相应工作流后创建。依赖 S0 及 P0 工具链决策。
+- **S1（P1）**：创建四个核心通用 Skills（协议/API、异步任务、模型接入、安全隐私），并按本阶段实现复核生成与阅读器 Skills。当前已创建协议/API、安全隐私和模型接入 Skills；异步任务待实现相应工作流前创建。依赖 S0 及 P0 工具链决策。
 - **S2（P1 闭环前）**：创建部署运维 Skill 并验证其中每项命令和配置；依赖实际部署平台决策及闭环实现。
 - **S3（P2–P4）**：在格式解析、整本书恢复和变量互动实现前扩充对应现有 Skill；分别依赖 P2、P3、P4 的实现方案与测试结果。
 

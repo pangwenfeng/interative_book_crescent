@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { FormEvent, useState } from "react";
+import { PixelAvatar, PixelLandscape } from "./pixel-art";
 
 type InputMode = "text" | "pdf";
 
@@ -18,6 +19,7 @@ export default function HomePage() {
   const [title, setTitle] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,9 +33,14 @@ export default function HomePage() {
       setError("请选择一个 PDF 文件。");
       return;
     }
+    if (!consent) {
+      setError("请先确认同意发送内容至阿里百炼并了解可能产生的费用。");
+      return;
+    }
 
     const body = new FormData();
     body.set("title", title);
+    body.set("consent", "yes");
     if (mode === "text") {
       body.set("text", text);
     } else if (file) {
@@ -69,43 +76,54 @@ export default function HomePage() {
     <main className="site-shell">
       <header className="topbar">
         <Link className="wordmark" href="/" aria-label="Crescent 首页">
-          <span className="wordmark-mark" aria-hidden="true">C</span>
+          <PixelAvatar className="wordmark-mark" />
           <span>
-            CRESCENT <span className="wordmark-cn">互动科普书</span>
+            CRESCENT <span className="wordmark-cn">像素知识冒险</span>
           </span>
         </Link>
-        <span className="topbar-note">本地体验版 · 不会调用外部模型</span>
+        <span className="topbar-note"><i /> 本地体验版 · 由阿里百炼生成</span>
       </header>
 
       <section className="hero">
         <p className="eyebrow">
           <span className="eyebrow-dot" aria-hidden="true" />
-          从一段文字，开始一次发现
+          QUEST 01 · 从一段文字，开始冒险
         </p>
         <h1>
-          让知识，变成
+          让知识，变成你的
           <br />
-          <span>可以亲自探索的故事。</span>
+          <span>下一场像素冒险。</span>
         </h1>
         <p className="hero-copy">
-          粘贴科普文章，或导入可复制文字的 PDF。体验版会生成带来源的互动阅读样例。
+          粘贴科普文章或 PDF：在地图中收集本章线索、重组事件机关，再用证据解开终点谜题。每条线索都能回看来源。
         </p>
+        <div className="hero-world"><PixelLandscape /><div className="hero-world-label"><span>✦</span> 新的世界，等你探索 <span>✦</span></div></div>
+        <a className="hero-start" href="#input-heading">开始冒险 <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section className="galaxy-home" aria-labelledby="galaxy-home-title">
+        <div>
+          <p className="eyebrow">独立项目 / 已制作的冒险</p>
+          <h2 id="galaxy-home-title">那颗星星不在星图上</h2>
+          <p>进入赫歇耳的观测室、工坊与夜空；用证据回应疑问，查明太阳系认识的疆界如何扩大。</p>
+        </div>
+        <Link href="/projects/galaxy" className="hero-start">进入 Galaxy <span aria-hidden="true">→</span></Link>
       </section>
 
       <section className="workflow" aria-label="制作流程">
         <div className="workflow-item active">
           <span className="workflow-number">01</span>
-          <span>提供内容</span>
+          <span>选择材料</span>
         </div>
         <span className="workflow-line" aria-hidden="true" />
         <div className="workflow-item">
           <span className="workflow-number">02</span>
-          <span>生成短体验</span>
+          <span>生成世界</span>
         </div>
         <span className="workflow-line" aria-hidden="true" />
         <div className="workflow-item">
           <span className="workflow-number">03</span>
-          <span>阅读与分享</span>
+          <span>探索与分享</span>
         </div>
       </section>
 
@@ -113,7 +131,7 @@ export default function HomePage() {
         <div className="card-heading">
           <div>
             <p className="eyebrow">YOUR SOURCE</p>
-            <h2 id="input-heading">从哪里开始探索？</h2>
+            <h2 id="input-heading">选择你的冒险材料</h2>
           </div>
           <span className="card-index">01 / 03</span>
         </div>
@@ -212,6 +230,10 @@ export default function HomePage() {
             </div>
           )}
 
+          <label className="consent-option">
+            <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+            <span>我有权使用该内容，并同意将提取文本及图片提示词发送至阿里百炼；长内容将分多次调用模型，可能增加耗时和费用。</span>
+          </label>
           {error && <p className="form-error" role="alert">{error}</p>}
 
           <button className="primary-button" type="submit" disabled={loading}>
@@ -221,7 +243,7 @@ export default function HomePage() {
                 正在整理内容…
               </>
             ) : (
-              <>生成一个短体验 <span aria-hidden="true">↗</span></>
+              <>生成我的冒险 <span aria-hidden="true">→</span></>
             )}
           </button>
         </form>
@@ -229,7 +251,7 @@ export default function HomePage() {
         <div className="card-footnote">
           <span aria-hidden="true">✳</span>
           <p>
-            仅处理你有权使用的内容。当前为本地演示生成器，只展示可追溯片段，不会生成 AI 总结。
+            生成结果可能有误，来源片段仅辅助核对。请勿上传敏感内容。
           </p>
         </div>
       </section>

@@ -1,5 +1,6 @@
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { SourceSegment } from "./book";
+import { joinPdfText } from "./source";
 
 export const MAX_PDF_BYTES = 5 * 1024 * 1024;
 export const MAX_TEXT_CHARACTERS = 20_000;
@@ -118,10 +119,9 @@ export async function extractPdfSegments(
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
       const text = normalizeText(
-        content.items
+        joinPdfText(content.items
           .map((item) => ("str" in item ? item.str : ""))
-          .filter(Boolean)
-          .join(" "),
+          .filter(Boolean)),
       );
       page.cleanup();
 

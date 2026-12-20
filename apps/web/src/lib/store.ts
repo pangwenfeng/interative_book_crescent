@@ -1,12 +1,14 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import type { Book } from "@/lib/book";
+import type { GeneratedImage } from "@/lib/model-provider";
 
 const BOOK_TTL_MS = 4 * 60 * 60 * 1000;
 const MAX_BOOKS = 100;
 
 type StoredBook = {
   book: Book;
+  image?: GeneratedImage;
   expiresAt: number;
 };
 
@@ -26,7 +28,7 @@ function removeExpiredBooks(now: number): void {
   }
 }
 
-export function saveBook(book: Book): string {
+export function saveBook(book: Book, image?: GeneratedImage): string {
   const now = Date.now();
   removeExpiredBooks(now);
   if (books.size >= MAX_BOOKS) {
@@ -34,8 +36,13 @@ export function saveBook(book: Book): string {
   }
 
   const shareId = randomBytes(16).toString("base64url");
-  books.set(shareId, { book, expiresAt: now + BOOK_TTL_MS });
+  books.set(shareId, { book, image, expiresAt: now + BOOK_TTL_MS });
   return shareId;
+}
+
+export function findBookImage(shareId: string): GeneratedImage | undefined {
+  if (!findBook(shareId)) return undefined;
+  return books.get(shareId)?.image;
 }
 
 export function findBook(shareId: string): Book | undefined {

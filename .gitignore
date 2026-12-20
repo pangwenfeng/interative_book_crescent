@@ -1,5 +1,13 @@
 # User-provided source documents are local test inputs, not project fixtures.
 /books/
+/sources/*/book/
+/sources/galaxy/game/assets/
+/sources/galaxy/game/content/
+/apps/web/public/galaxy/
+
+# Locally installed agent tooling; repository workflows live under .github/skills/.
+/.agents/
+/skills-lock.json
 
 # Node.js and Next.js build output.
 **/node_modules/
@@ -8,6 +16,11 @@
 **/build/
 **/coverage/
 **/*.tsbuildinfo
+**/.godot/
+
+# Python caches.
+**/__pycache__/
+**/*.py[cod]
 
 # Local environment and secrets.
 **/.env*

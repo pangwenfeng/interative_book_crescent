@@ -11,7 +11,12 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "game:test": "node ../game/run.mjs test",
+    "game:export": "node ../game/run.mjs export",
+    "galaxy:prepare": "node ../../sources/galaxy/game/run.mjs prepare",
+    "galaxy:test": "node ../../sources/galaxy/game/run.mjs test",
+    "galaxy:export": "node ../../sources/galaxy/game/run.mjs export"
   },
   "dependencies": {
     "next": "16.5.1",
@@ -27,6 +32,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.1",
+    "jsdom": "^27.0.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^5.1.2"
